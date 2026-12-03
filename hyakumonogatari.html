@@ -56,21 +56,28 @@
   border-block:1px solid var(--edo-stat-rule);border-top:3px solid var(--edo-stat-accent)
 }
 .edo-collection-stats h2{margin:0 0 12px;font-family:'Noto Serif JP','Yu Mincho',serif;font-size:clamp(16px,3vw,22px);font-weight:900;line-height:1.45}
-.edo-collection-stats-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,26px)}
-.edo-collection-stat{min-width:0;border-top:1px solid var(--edo-stat-rule);padding-top:9px}
-.edo-collection-stat p{margin:0}
-.edo-collection-stat-title{color:#61362a;font-size:13px;font-weight:700;line-height:1.45}
-.edo-collection-stat-value{font-family:'Noto Serif JP','Yu Mincho',serif;font-size:clamp(32px,7.6vw,56px);font-weight:900;line-height:1.12;font-variant-numeric:tabular-nums}
-.edo-collection-stat-value span{margin-left:.3em;font-size:clamp(12px,2vw,17px)}
-.edo-collection-stat-wicks{display:block;width:clamp(76px,18vw,112px);height:auto;margin:12px 0 8px}
-.edo-collection-stat-caption{font-size:clamp(11px,1.55vw,13px);line-height:1.6}
-.edo-collection-stat-aspects{display:flex;gap:clamp(9px,2vw,18px);margin:12px 0 8px;line-height:1.4}
-.edo-collection-stat-aspects > div{display:grid;grid-template-rows:auto auto;align-items:end}
-.edo-collection-stat-aspects dt,.edo-collection-stat-aspects dd{margin:0;white-space:nowrap;font-size:clamp(11px,1.6vw,13px)}
-.edo-collection-stat-aspects dt{display:grid;grid-template-rows:38px auto;align-items:end;gap:3px}
-.edo-collection-stat-aspects dd{font-weight:700}
-.edo-collection-stat-shape{display:block;width:45px;aspect-ratio:4/3;background:#9a4836;border:1px solid #793522;clip-path:polygon(0 2%,100% 0,98% 100%,2% 97%)}
-.edo-collection-stat-shape--portrait{width:21px;aspect-ratio:9/16;background:#3f2d26;border-color:#3f2d26}
+.edo-collection-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(13px,2.8vw,24px);margin:0}
+.edo-collection-stat{min-width:0;border-top:1px solid var(--edo-stat-rule);padding-top:8px}
+.edo-collection-stat dt{color:#61362a;font-size:clamp(12px,1.8vw,14px);font-weight:700;line-height:1.45}
+.edo-collection-stat dd{margin:0}
+.edo-collection-stat-value{font-family:'Noto Serif JP','Yu Mincho',serif;font-size:clamp(29px,6.5vw,50px);font-weight:900;line-height:1.16;font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:nowrap}
+.edo-collection-stat-value span,.edo-collection-stat-value small{font-size:clamp(11px,2vw,15px);letter-spacing:normal}
+.edo-collection-stat-value span{margin-left:.23em}
+.edo-collection-stat-value small{margin-right:.24em;font-weight:700}
+.edo-collection-stat-caption{font-size:clamp(11px,1.65vw,13px);line-height:1.6;padding-top:4px}
+.edo-stat-wick{display:inline-block;width:.7em;height:.7em;box-sizing:border-box;border:1.5px solid var(--edo-stat-accent);border-radius:60% 45% 58% 46%;margin-inline-end:.4em}
+.edo-stat-distribution{border-top:1px solid var(--edo-stat-rule);margin-top:clamp(18px,4vw,29px);padding-top:11px}
+.edo-stat-distribution h3{margin:0 0 9px;font-size:14px;line-height:1.4}
+.edo-stat-bars{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.edo-stat-bars li{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;align-items:center;gap:6px;font-size:clamp(11px,1.8vw,13px);line-height:1.45}
+.edo-stat-bars strong{text-align:right}
+.edo-stat-bar-track{background:#e1d1bf;height:7px}
+.edo-stat-bar-track>span{display:block;width:var(--share);height:100%;background:var(--edo-stat-accent);clip-path:polygon(0 0,100% 11%,99% 100%,0 86%)}
+.edo-stat-extremes{display:flex;flex-wrap:wrap;gap:3px 18px;margin:11px 0 0;font-size:clamp(11px,1.65vw,13px);line-height:1.7}
+.edo-stat-extremes a{color:#7b3021;text-decoration:underline;text-underline-offset:2px}
+.edo-stat-method{border-top:1px solid var(--edo-stat-rule);margin-top:13px;padding-top:5px;font-size:clamp(11px,1.6vw,13px);line-height:1.65}
+.edo-stat-method summary{color:#61362a;font-weight:700;cursor:pointer;min-height:30px;padding-block:4px}
+.edo-stat-method p{margin:4px 0 6px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "一見坊の【日本妖怪学体系】", "item": "https://djnaoyaman.github.io/youkai/"}, {"@type": "ListItem", "position": 2, "name": "江戸怪談百物語", "item": "https://djnaoyaman.github.io/youkai/hyakumonogatari.html"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWorkSeries", "name": "江戸怪談百物語", "description": "杉浦日向子『百物語』に着想を得た、編者書き下ろしの江戸怪談。全99話予定のうち第99夜まで公開。一見坊の【日本妖怪学体系】より。", "author": {"@type": "Person", "name": "一見坊"}, "inLanguage": "ja", "datePublished": "2008-01-01", "dateModified": "2026-09-22"}</script>
@@ -127,27 +134,43 @@
 
 <section class="edo-collection-stats" aria-labelledby="edo-collection-stats-title">
   <h2 id="edo-collection-stats-title">数字で見る江戸怪談百物語</h2>
-  <div class="edo-collection-stats-grid">
+  <dl class="edo-collection-stats-grid">
     <div class="edo-collection-stat">
-      <p class="edo-collection-stat-title">語り終えた怪談</p>
-      <p class="edo-collection-stat-value">99<span>話</span></p>
-      <svg class="edo-collection-stat-wicks" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" focusable="false">
-        <defs><pattern id="edo-wick-dot" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.2" fill="#8e3929"/></pattern></defs>
-        <path d="M0 0H100V90H90V100H0Z" fill="url(#edo-wick-dot)"/>
-        <circle cx="95" cy="95" r="3.1" fill="none" stroke="#8e3929" stroke-width="1.2"/>
-      </svg>
-      <p class="edo-collection-stat-caption">○ 百話目は語らない</p>
+      <dt>語り終えた怪談</dt>
+      <dd class="edo-collection-stat-value">99<span>話</span></dd>
+      <dd class="edo-collection-stat-caption"><span class="edo-stat-wick" aria-hidden="true"></span>百話目は語らない</dd>
     </div>
     <div class="edo-collection-stat">
-      <p class="edo-collection-stat-title">各話の挿絵</p>
-      <p class="edo-collection-stat-value">198<span>枚</span></p>
-      <dl class="edo-collection-stat-aspects">
-        <div><dt><span class="edo-collection-stat-shape" aria-hidden="true"></span>横 4:3</dt><dd>99枚</dd></div>
-        <div><dt><span class="edo-collection-stat-shape edo-collection-stat-shape--portrait" aria-hidden="true"></span>縦 9:16</dt><dd>99枚</dd></div>
-      </dl>
-      <p class="edo-collection-stat-caption">一話につき横と縦を一枚ずつ</p>
+      <dt>物語本文の総文字数</dt>
+      <dd class="edo-collection-stat-value">54,375<span>字</span></dd>
+      <dd class="edo-collection-stat-caption">一話の中央値は507字</dd>
     </div>
+    <div class="edo-collection-stat">
+      <dt>400字詰め原稿用紙</dt>
+      <dd class="edo-collection-stat-value"><small>約</small>136<span>枚</span></dd>
+      <dd class="edo-collection-stat-caption">本文の文字数を400で割った換算</dd>
+    </div>
+    <div class="edo-collection-stat">
+      <dt>名のある登場人物</dt>
+      <dd class="edo-collection-stat-value"><small>延べ</small>82<span>人</span></dd>
+      <dd class="edo-collection-stat-caption">78話に登場</dd>
+    </div>
+  </dl>
+  <div class="edo-stat-distribution">
+    <h3>一話の長さ</h3>
+    <ul class="edo-stat-bars" role="list">
+      <li><span>200〜399字</span><span class="edo-stat-bar-track" aria-hidden="true"><span style="--share:10.6061%"></span></span><strong>7話</strong></li>
+      <li><span>400〜599字</span><span class="edo-stat-bar-track" aria-hidden="true"><span style="--share:100.0000%"></span></span><strong>66話</strong></li>
+      <li><span>600〜799字</span><span class="edo-stat-bar-track" aria-hidden="true"><span style="--share:28.7879%"></span></span><strong>19話</strong></li>
+      <li><span>800〜999字</span><span class="edo-stat-bar-track" aria-hidden="true"><span style="--share:10.6061%"></span></span><strong>7話</strong></li>
+    </ul>
+    <p class="edo-stat-extremes"><span>最短 <a href="kaidan/toushinnotsuzuki.html">第97夜「灯芯の続き」</a> <strong>241字</strong></span><span>最長 <a href="kaidan/hyakumonogatarinoato.html">第25夜「百物語のあと」</a> <strong>944字</strong></span></p>
   </div>
+  <details class="edo-stat-method">
+    <summary>数字の数え方</summary>
+    <p>文字数は公開99話の本文のみ。句読点・括弧は含め、題名・ルビの読み・後書き・図版・空白・改行は除きました。原稿用紙枚数は、改行や字下げによる空きマスを含まない概算です。</p>
+    <p>人物は、本文で個人の名が示され、物語の場面に登場する者を、一話内で一人一回。別の話に出た場合は、それぞれの話で数えました。名を持つ人間以外の登場役も含めます。無名の人物、屋号や肩書だけで呼ばれる者、名前の言及だけで場面に現れない者は除きました。</p>
+  </details>
 </section>
 
 <div class="entry-row reveal"><a href="kaidan/fumitsukai.html"><span class="entry-name">第1夜　文使い</span><span class="entry-kana">ふみつかい</span></a><div class="entry-status"><ruby>飛脚<rt>ひきゃく</rt></ruby>・神田</div></div>
