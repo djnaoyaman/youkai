@@ -1,0 +1,29 @@
+name: Yokai registry
+on:
+  pull_request:
+    paths:
+      - 'data/yokai-registry.json'
+      - 'build-yokai-registry.cjs'
+      - 'map-search.*'
+      - 'yokai-registry-model.js'
+      - 'tests/yokai-registry*.cjs'
+      - 'index.html'
+      - 'zukan.html'
+      - 'map.html'
+      - 'yokai/**'
+      - 'llms.txt'
+      - 'sitemap.xml'
+      - '.github/workflows/yokai-registry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node build-yokai-registry.cjs --check && node tests/yokai-registry.cjs
+      - run: python3 tests/launch-metadata.py

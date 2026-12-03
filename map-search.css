@@ -1,0 +1,11 @@
+.yokai-search-wrap .map-search-label{display:block;margin:0 0 .4rem;font-family:'Noto Serif JP',serif;font-weight:700}
+.yokai-search-wrap .map-search-articles{display:inline-flex;align-items:center;gap:.45rem;margin:.7rem 0;font-size:.9rem}
+.yokai-search-wrap .map-search-articles input{width:1.05rem;height:1.05rem;accent-color:var(--hanko)}
+.yokai-search-wrap .map-search-more{display:block;margin:.8rem auto 0;padding:.55rem 1rem;background:transparent;color:var(--ink);border:1px solid var(--line);font:inherit;cursor:pointer}
+.yokai-search-wrap .map-search-more[hidden]{display:none}
+.yokai-search-wrap :focus-visible{outline:2px solid var(--hanko);outline-offset:3px}
+.registry-summary{line-height:1.85}
+@media(max-width:580px){
+ .yokai-search-wrap .yokai-search-row{grid-template-columns:minmax(0,1fr) auto;gap:.2rem .65rem}
+ .yokai-search-wrap .ysr-cat{grid-column:1/-1;white-space:normal}
+}
