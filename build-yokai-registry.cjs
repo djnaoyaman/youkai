@@ -87,7 +87,7 @@ update('map.html',s=>{
  else s=swap(s,/<p class="reveal-text">詳細記事のない妖怪は、この地図から都道府県ごとに探せる。[^<]+<\/p>/,range('MAP-INTRO',intro));
  s=swap(s,/(<a class="map-tile[^"]*" href="pref\/[a-z0-9-]+\.html"><span class="mt-name">)([^<]+)(<\/span><span class="mt-count">)\d+(<\/span>)/g,
   (all,a,pref,b,c)=>{ assert(stats.regionalByName[pref],'unknown map tile '+pref);return a+pref+b+stats.regionalByName[pref]+c;},stats.prefectures);
- const assets='<script id="yokaiSearchData" type="application/json">'+JSON.stringify(ledger).replaceAll('<','\\u003c')+'</script>\n<script src="yokai-registry-model.js?v=1" defer></script>\n<script src="map-search.js?v=1" defer></script>';
+ const assets='<script id="yokaiSearchData" type="application/json">'+JSON.stringify(ledger).replaceAll('<','\\u003c')+'</script>\n<script src="yokai-registry-model.js?v=1" defer></script>\n<script src="map-search.js?v=1" defer></script>\n<script src="youkai-reader-metrics.js?v=20261204" defer></script>';
  if(s.includes('<!-- REGISTRY MAP-DATA START -->')) s=updateRange(s,'MAP-DATA',assets);
  else s=swap(s,/<script id="yokaiSearchData"[\s\S]*?<script>\n\(function\(\)\{\n  var DATA[\s\S]*?<\/script>/,range('MAP-DATA',assets));
  return s;
