@@ -10,6 +10,7 @@
 - 台帳登録（名称のみ）の一覧はORIGAMI「【47都道府県】日本の妖怪一覧」を出発点にしたが、都道府県別の構成のため全国区の妖怪に取りこぼしがある。気づいたものから補っている。
 
 ## 主要ページ
+- 一見坊の問い「河童は何色か。」: https://djnaoyaman.github.io/youkai/kappa-color.html — 一見坊による緑の想像画と、『遠野物語』第59話の赤い顔を見くらべる。
 - トップページ: https://djnaoyaman.github.io/youkai/index.html — 全体像、統計、47都道府県への入口
 - 専門的考察: https://djnaoyaman.github.io/youkai/essay.html — 妖怪の定義、柳田國男と小松和彦の理論、日本で妖怪が生まれた歴史の年表
 - 妖怪図鑑: https://djnaoyaman.github.io/youkai/zukan.html — 図鑑記事 126件の一覧
