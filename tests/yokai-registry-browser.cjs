@@ -4,7 +4,7 @@ const {chromium,webkit}=require('playwright');
 const root=path.resolve(process.env.YOKAI_FIXTURE || path.join(__dirname,'..'));
 const articles=require('../data/yokai-registry.json').articles;
 const sizes=[[320,720],[390,844],[768,1024],[1440,900]];
-const probes=[['建長寺','kentyojitanuki'],['狸和尚','kentyojitanuki'],['河童','kappa'],['かっぱ','kappa'],['カッパ','kappa']];
+const probes=[['建長寺','kentyojitanuki'],['狸和尚','kentyojitanuki'],['河童','kappa'],['かっぱ','kappa'],['カッパ','kappa'],['坂ノ下','kappa'],['鎌倉 坂ノ下','kappa'],['御供流し','kappa'],['遠野','kappa'],['紫波','kakabe'],['旧紫波郡','kakabe']];
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost');
  if(!u.pathname.startsWith('/youkai/'))return res.writeHead(404).end();
@@ -29,6 +29,12 @@ async function run(name,engine,loc,origin){
      assert.equal(await links.first().getAttribute('href'),'yokai/'+slug+'.html',q);
      assert.equal(await results.getAttribute('data-search-outcome'),'found');
    }
+   await links.first().click();
+   await p.waitForURL(url=>url.pathname.endsWith('/yokai/kakabe.html'));
+   assert.match(await p.locator('h1').innerText(),/カカベ/);
+   assert(await p.locator('a[href*="ndl.go.jp"]').count()>0);
+   await p.goBack();
+   await input.fill('坂ノ下');
    await links.first().click();
    await p.waitForURL(url=>url.pathname.endsWith('/yokai/kappa.html'));
    assert.match(await p.locator('h1').innerText(),/河童/);
@@ -59,7 +65,7 @@ async function run(name,engine,loc,origin){
    assert.match(await p.locator('#registryHomeSummary').innerText(),/485.+517件.+100件.+126件/);
    await p.goto(origin+'zukan.html');
    assert.equal(await p.locator('a[href="map.html#yokai-search"]').count(),1);
-   console.log('PASS',name,w,h,'five lookups, actual two page opens, 126 links after paging, filters, counts, no overflow');
+   console.log('PASS',name,w,h,'eleven lookups, actual three page opens, 126 links after paging, filters, counts, no overflow');
    await p.close();
   }
  }finally{await b.close();}
