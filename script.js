@@ -1,4 +1,3 @@
-(function(){'use strict';if(window.NaoyamanAnalytics)return;var schemas={creator_site_visit:['target_site'],quiz_start:['quiz_mode'],quiz_answer:[],quiz_timeout:[],quiz_complete:[],quiz_restart:[],encyclopedia_expand:[],reading_mode_select:['reading_mode'],encyclopedia_navigate:['content_group','content_id','selection_source'],youkai_category_select:['category_id','selection_source'],walk_filter:['filter_group'],video_open:[],video_seek_request:['position_seconds'],catalog_filter:['filter_group'],music_play:['item_id'],music_pause:['item_id'],music_complete:['item_id'],music_filter:['filter_group'],art_display_open:[],share:['method','content_type'],map_filter:['filter_key']};window.NaoyamanAnalytics={track:function(name,values){try{if(location.hostname!=='djnaoyaman.github.io'||window['ga-disable-G-9ZDWL2GBLG']||typeof window.gtag!=='function'||!schemas[name])return;var p={send_to:'G-9ZDWL2GBLG',transport_type:'beacon',page_location:location.origin+location.pathname,page_referrer:document.referrer.split(/[?#]/)[0]};schemas[name].forEach(function(k){var v=(values||{})[k];if(typeof v==='number'&&Number.isFinite(v))p[k]=v;else if(typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v))p[k]=v;});window.gtag('event',name,p);}catch(_){}}};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-creator-site]');if(a)window.NaoyamanAnalytics.track('creator_site_visit',{target_site:a.dataset.creatorSite});});})();
 document.addEventListener('DOMContentLoaded', function(){
 (function(){
 var el = document.getElementById('siteCatch');
@@ -424,7 +423,7 @@ var original = btn.innerHTML;
 btn.addEventListener('click', function(){
 var url = btn.getAttribute('data-url');
 function done(){
-window.NaoyamanAnalytics&&window.NaoyamanAnalytics.track('share',{method:'copy',content_type:'page'});
+window.NaoyamanAnalytics&&window.NaoyamanAnalytics.track('share',{method:'copy_link',content_type:'page'});
 btn.classList.add('is-copied');
 btn.innerHTML = original.replace('URLをコピー', 'コピーしました');
 setTimeout(function(){
@@ -612,7 +611,6 @@ var categoryIds={
 var categoryFilter=document.getElementById('gendaiFilterEra');
 var previousCategory=categoryFilter?categoryFilter.value:null;
 function track(name,params){
-  if(window['ga-disable-G-9ZDWL2GBLG'])return;
   window.NaoyamanAnalytics&&window.NaoyamanAnalytics.track(name,params);
 }
 document.addEventListener('click',function(e){
@@ -640,11 +638,8 @@ document.addEventListener('click',function(e){
     }
     if(u.pathname===location.pathname)return;
     if(p&&!/^(?:[a-z0-9_-]+\/)*(?:[a-z0-9_-]+\.html)?$/.test(p))return;
-    var parts=p.replace(/\.html$/,'').replace(/\/$/,'').split('/');
-    var group=parts.length>1?parts[0]:parts[0]||'home';
-    var id=parts[parts.length-1]||'home';
     track('encyclopedia_navigate',{
-      content_group:group,content_id:id,
+      target_path:u.pathname,
       selection_source:a.closest('nav,#navDrawer')?'navigation':'content'
     });
   }catch(_){}

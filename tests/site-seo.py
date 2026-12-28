@@ -16,7 +16,10 @@ REQUIRED = (
     "og:image", "og:site_name", "twitter:card", "twitter:title",
     "twitter:description", "twitter:image",
 )
-GA = "G-9ZDWL2GBLG"
+MEASUREMENT = (ROOT / "mina-measure.js").read_text("utf-8")
+assert MEASUREMENT.count("G-H8FLV1B8H1") == MEASUREMENT.count("GTM-5C8NB8QH") == 1
+assert "send_page_view:false" in MEASUREMENT and "gtag/js" not in MEASUREMENT
+assert (ROOT / "mina-consent.css").is_file()
 
 
 class Head(HTMLParser):
@@ -63,7 +66,10 @@ for path in sorted(ROOT.rglob("*.html")):
     route = path.relative_to(ROOT)
     if any(part.startswith(".") for part in route.parts) or route.parts[0] in SOURCE_DIRS:
         continue
+    html = path.read_text("utf-8")
+    assert not re.search(r"googletagmanager[.]com|gtag\s*\(|dataLayer[.]push", html), route
     if route.as_posix() == "404.html":
+        assert "mina-measure.js" not in html and "data-mina-consent" not in html
         # GitHub Pages' missing-route fallback must stay out of search.
         h = Head()
         h.feed(path.read_text("utf-8"))
@@ -89,7 +95,10 @@ for path in sorted(ROOT.rglob("*.html")):
     card = fields["og:image"][0]
     assert card.startswith(BASE) and (ROOT / unquote(urlparse(card).path.removeprefix("/youkai/"))).is_file(), (route, card)
     assert fields["json"] and all(json.loads(item) for item in fields["json"]), route
-    assert re.findall(r"https://www.googletagmanager.com/gtag/js\?id=(G-[A-Z0-9]+)", source) == [GA], (route, "GA loader")
-    assert re.findall(r"""gtag\(\s*['"]config['"]\s*,\s*['"](G-[A-Z0-9]+)""", source) == [GA], (route, "GA config")
+    prefix = "../" * (len(route.parts) - 1)
+    assert source.count("mina-measure.js") == 1 and f'<script defer src="{prefix}mina-measure.js"></script>' in source, route
+    assert source.count('data-mina-consent') == 1 and f'href="{prefix}mina-consent.css"' in source, route
+routes = json.loads(re.search(r"const pages = new Set\((\[.*?\])\);", MEASUREMENT)[1])
+assert routes == sorted(urlparse(u).path for u in actual), "Run python3 tools/sync-mina-pages.py after URL changes"
 assert checked and actual == expected, ("missing", list(expected - actual), "unexpected or duplicate", list(actual - expected))
 print(f"SEO regression: {checked} indexable routes, exact sitemap, valid metadata/share images/JSON-LD/GA tags, 404 noindex")
