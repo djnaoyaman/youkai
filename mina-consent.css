@@ -1,0 +1,22 @@
+[data-mina-consent]:not(:empty) {
+  display: block;
+  margin: 1rem 0;
+  font: 14px/1.8 system-ui,sans-serif;
+  max-width: 40em;
+  overflow-wrap: anywhere;
+}
+[data-mina-consent] .mina-choice {
+  min-height: 44px;
+  margin: .25rem .5rem .25rem 0;
+  padding: .4rem .75rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  cursor: pointer;
+}
+[data-mina-consent] .mina-choice:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+[data-mina-consent] .mina-choice:disabled { opacity: .65; cursor: default; }
+[data-mina-consent] .mina-details:not([hidden]) { display: block; }
+@media print { [data-mina-consent] { display: none !important; } }

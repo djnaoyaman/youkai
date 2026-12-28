@@ -26,6 +26,14 @@ files=[Path(p) for p in subprocess.check_output(['git','ls-files','*.html'],text
 for f in files:
  s=f.read_text();p=Page();p.feed(s)
  assert len(p.ids)==len(set(p.ids)),f
+ if f.as_posix()=='kappa-color.html':
+  # The standalone essay has a dedicated masthead and home link instead of the drawer.
+  assert '<header class="question-mast"><a href="index.html">' in s,f
+  assert 'src="assets/youkai-logo-09.svg" alt=""><span>一見坊の【日本妖怪学体系】</span>' in s,f
+  assert Path('assets/youkai-logo-09.svg').is_file() and Path('kappa-feature.css').is_file(),f
+  assert '<footer class="kappa-foot"><a href="index.html">' in s and 'id="main"' in s,f
+  for attr in ['canonical','og:title','twitter:title']:assert attr in s,(f,attr)
+  continue
  assert p.details>=1,f
  assert 'id="navFallback"' in s and 'brand-ui.js' in s,f
  verify_logos(f,p.images)

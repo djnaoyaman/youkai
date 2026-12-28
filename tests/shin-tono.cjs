@@ -18,7 +18,7 @@ for(const p of files){
  assert(s.includes('lang="ja"')&&s.includes('id="main"'));
  for(const m of s.matchAll(/(?:href|src)="([^"\s]+)"/g)){
   if(/^(https?:|mailto:|#|data:)/.test(m[1]))continue;
-  const [target,fragment]=m[1].split('#'),full=path.resolve(root,path.dirname(p),target);
+  const [url,fragment]=m[1].split('#'),target=url.split('?')[0],full=path.resolve(root,path.dirname(p),target);
   assert(fs.existsSync(full),`${p}: ${m[1]} exists`);
   if(fragment)assert(fs.readFileSync(full,'utf8').includes(`id="${fragment}"`),`${p}: ${fragment} exists`);
  }
