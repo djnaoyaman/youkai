@@ -14,3 +14,51 @@
 @media(max-width:900px){.gendai-art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.gendai-art-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.gendai-category-links{grid-template-columns:repeat(2,minmax(0,1fr))}.gendai-category-links a{padding:13px 10px;align-items:flex-start;flex-direction:column;gap:4px}.pref-head h1{overflow-wrap:anywhere}}
+
+/* The illustration and the original opening record form one entry. */
+.gy-switch[hidden],.gy-course [hidden],.gendai-card[hidden],.gendai-pagination[hidden]{display:none!important}
+.gy-print{margin:24px 0 28px}
+.gy-print img,.gy-gate img{display:block;width:100%;height:auto}
+.gy-gates,.gy-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.gy-gates{margin:20px 0 26px}
+.gy-gate,.gy-print,.gy-pairs,.gy-companion,.gy-course,.gendai-card-lede{font-family:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif}
+.gy-gate{border-bottom:1px solid var(--ink);padding:0 0 16px;display:flex;flex-direction:column}
+.gy-gate>span{display:flex;flex-direction:column;flex-grow:1}
+.gy-gate small,.gy-companion small,.gy-step,.gy-gate strong,.gy-pairs summary span{font:600 12px/1.7 'Noto Sans JP',sans-serif;letter-spacing:.06em;color:#864415}
+.gy-gate small{margin:16px 0 5px}
+.gy-gate b{font-size:clamp(21px,2.3vw,30px);line-height:1.45}
+.gy-gate span span{font-size:16px;line-height:1.85;margin:8px 0}
+.gy-gate strong{margin-top:auto;padding-top:5px}
+.gy-gate:hover b,.gy-companion a,.gy-pairs a{color:#854116;text-decoration:underline;text-underline-offset:.3em}
+.gy-single{display:block}
+.gy-single .gy-gate{display:grid;grid-template-columns:1.38fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding-bottom:26px}
+.gy-single small{margin-top:0}
+.gy-feature .pref-head{margin-bottom:18px;padding-top:26px;padding-bottom:16px}
+.gy-feature .pref-head h1{word-break:keep-all;overflow-wrap:normal;text-wrap:balance;font-size:clamp(18px,6.05vw,44px);letter-spacing:0}
+.gy-pairs,.gy-companion{margin:25px 0;border-bottom:1px solid var(--line)}
+.gy-pairs summary{font-size:19px;cursor:pointer;padding:10px 0 16px;font-weight:700}
+.gy-pairs summary span{padding-left:10px}
+.gy-pairs>div,.gy-companion{padding:20px 0;border-top:1px solid var(--line)}
+.gy-pairs p,.gy-companion p{margin:5px 0 9px;line-height:1.9}
+.gy-companion,.gy-course{max-width:850px;margin-inline:auto}
+.gy-course{margin-top:32px;border-block:1px solid var(--ink)}
+.gy-step{text-align:center;padding:14px 0 4px}
+.gy-steps{gap:0}
+.gy-steps a{display:flex;align-items:center;min-height:54px;padding:10px 14px 16px 0;font-weight:bold;line-height:1.65;overflow-wrap:anywhere}
+.gy-steps a+a{text-align:right;justify-content:flex-end;padding:10px 0 16px 14px}
+.gy-switch{display:flex;gap:8px;margin:12px 0 20px;flex-wrap:wrap}
+.gy-switch button{font:inherit;font-size:14px;padding:9px 19px;border:1px solid var(--line);background:none;color:var(--ink);min-height:44px;cursor:pointer}
+.gy-switch button[aria-pressed=true]{background:#29241e;border-color:#29241e;color:var(--paper)}
+.gendai-card-lede{font-size:15px;line-height:1.85;color:#38342d}
+.gendai-art-grid .gendai-card-name{font-size:21px;text-wrap:balance}
+.gendai-card-art img{height:auto;object-fit:contain}
+.gendai-card-art{aspect-ratio:auto}
+.gendai-card .gendai-card-era{font-size:11px}
+.gendai-search-wrap{margin:18px 0;padding:14px}
+.gendai-search-count{margin-top:7px}
+#gendaiResults{scroll-margin-top:100px}
+.gy-filtering .wrap>.gendai-category-nav,.gy-filtering .wrap>.stance-box,.gy-filtering .wrap>.pref-intro,.gy-filtering .wrap>.shumatsu-block,.gy-filtering .wrap>.daiyokai-block,.gy-filtering .wrap>.gy-pairs,.gy-filtering .wrap>.gy-gates:not(.gy-single),.gy-filtering #gendaiResults>p{display:none}
+@media(min-width:760px){.gendai-search-wrap:has(.gendai-search-filters){display:grid;grid-template-columns:1.6fr 1fr;gap:4px 12px;align-items:center}.gendai-search-filters{margin:0}.gendai-search-count{grid-column:1/-1}}
+@media(max-width:690px){.gy-gates{grid-template-columns:1fr;gap:14px}.gy-gate,.gy-single .gy-gate{display:block}.gy-gate span span{font-size:15px}.gy-gate small{margin-top:12px}.gy-gates:not(.gy-single) .gy-gate{display:grid;grid-template-columns:37% 1fr;gap:14px;align-items:start}.gy-gates:not(.gy-single) .gy-gate small{margin-top:0;letter-spacing:0;font-size:11px}.gy-gates:not(.gy-single) .gy-gate span span{font-size:13px;line-height:1.7}.gy-gate b{font-size:21px}.gy-single .gy-gate{padding-bottom:14px}.gy-feature .gendai-category-nav{margin:14px 0}.gy-feature .stance-box{margin:12px 0}.gy-print{margin-inline:calc(-1 * clamp(24px,6vw,64px))}.gy-step{font-size:11px;letter-spacing:.02em}.gy-steps a{font-size:14px}.gy-feature .pref-head h1{font-size:clamp(16px,6.05vw,34px)}}
+.gy-other{margin:18px auto;max-width:850px}
+.gy-other summary{cursor:pointer;color:#854116;font-size:14px;line-height:1.8;padding:10px 0}
