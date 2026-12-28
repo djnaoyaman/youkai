@@ -1,0 +1,100 @@
+{
+  "version": "2.2.0",
+  "site_url": "https://djnaoyaman.github.io/youkai/",
+  "public_root": ".",
+  "source_mode": "generated",
+  "analytics_mode": "consent",
+  "loader": "mina-measure.js",
+  "source": [
+    "shin-tono-data.json",
+    "shin-tono-editorial.cjs",
+    "source-materials/tono-aozora-utf8.txt",
+    "build-shin-tono.cjs",
+    "build-gendai-categories.py",
+    "build-yokai-registry.cjs",
+    "tools/sync-mina-pages.py",
+    "hyakumonogatari.html",
+    "gendai-yokai.html"
+  ],
+  "authority": "Reviewed HTML, shin-tono-data.json and shin-tono-editorial.cjs are source. Rebuild the Shin Tono stories, modern indexes, registry and measurement route allowlist. Preserve all 99 kaidan and the original source archive.",
+  "exclude": [],
+  "required_files": [
+    "index.html",
+    "sitemap.xml",
+    "404.html",
+    "robots.txt",
+    "mina-measure.js",
+    "map.html",
+    "zukan.html",
+    "hyakumonogatari.html",
+    "kaidan/akazunoma.html",
+    "shin-tono.html",
+    "gendai-yokai.html",
+    "shin-tono/mizu-no-junban.html",
+    "llms.txt",
+    "data/yokai-registry.json",
+    "og-image.jpg"
+  ],
+  "required_repo_files": [
+    "shin-tono-data.json",
+    "shin-tono-editorial.cjs",
+    "source-materials/tono-aozora-utf8.txt",
+    "build-shin-tono.cjs",
+    "build-gendai-categories.py",
+    "build-yokai-registry.cjs",
+    "tools/sync-mina-pages.py",
+    "hyakumonogatari.html",
+    "gendai-yokai.html",
+    ".github/workflows/gendai-categories.yml",
+    ".github/workflows/joriko-checks.yml",
+    ".github/workflows/profile-checks.yml",
+    ".github/workflows/shin-tono-checks.yml",
+    ".github/workflows/yokai-registry.yml"
+  ],
+  "live_samples": [
+    "mina-measure.js",
+    "robots.txt",
+    "map.html",
+    "zukan.html",
+    "hyakumonogatari.html",
+    "kaidan/akazunoma.html",
+    "shin-tono.html",
+    "gendai-yokai.html",
+    "shin-tono/mizu-no-junban.html",
+    "llms.txt",
+    "data/yokai-registry.json",
+    "og-image.jpg"
+  ],
+  "samples": [
+    "map.html",
+    "zukan.html",
+    "hyakumonogatari.html",
+    "kaidan/akazunoma.html",
+    "shin-tono.html",
+    "gendai-yokai.html",
+    "shin-tono/mizu-no-junban.html"
+  ],
+  "control": [
+    "map.html",
+    "#yokaiSearchInput",
+    "河童"
+  ],
+  "build_commands": [
+    [
+      "node",
+      "build-shin-tono.cjs"
+    ],
+    [
+      "python3",
+      "build-gendai-categories.py"
+    ],
+    [
+      "node",
+      "build-yokai-registry.cjs"
+    ],
+    [
+      "python3",
+      "tools/sync-mina-pages.py"
+    ]
+  ]
+}
