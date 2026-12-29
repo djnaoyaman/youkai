@@ -277,10 +277,6 @@ def build():
  search=re.sub(r'(?m)^[ \t]+$', '', search)
  search=search.replace('名前や出来事を検索　例：終電、会議','名前や出来事を検索　例　終電')
  index.write_text(catalogue(source,records,nav,search))
- pagination=re.search(r'<nav class="gendai-pagination".*?</style>',source,re.S)
- if not pagination:
-  pagination=re.search(r'<div class="gendai-pagination".*?</style>',source,re.S)
- assert pagination
  for key,slug,label in CATEGORIES:
   path=filename(slug);url=BASE+path;title=label+' ｜ 近現代妖怪 ｜ 一見坊の【日本妖怪学体系】'
   subset=[s for s,a in cards if (a['data-dai']=='1' if key=='__DAI__' else a['data-era']==key)]
@@ -322,7 +318,7 @@ def build():
   local_search=local_search.replace('名前や出来事を検索　例　終電','このカテゴリの妖怪を検索')
   tail=suffix.replace(BASE+'gendai-yokai.html',url).replace(quote(BASE+'gendai-yokai.html',safe=''),quote(url,safe='')).replace(quote('近現代妖怪（完全創作）',safe=''),quote(label+'（近現代妖怪）',safe=''))
   tail=tail.replace('entry/s/djnaoyaman.github.io/youkai/gendai-yokai.html','entry/s/djnaoyaman.github.io/youkai/'+path)
-  body='<div class="stance-box"><p>'+desc+'</p><p><a href="gendai-yokai.html">← 近現代妖怪の総合索引へ</a></p></div>\n'+local_search+'<section id="gendaiResults" aria-label="'+label+'の一覧"><h2>'+label+'の一覧</h2><p>追加が新しい順に掲載しています。</p><div class="gendai-card-grid" id="gendaiCardGrid">\n'+'\n'.join(subset)+'\n</div></section>\n'+pagination.group()+'\n'
+  body='<div class="stance-box"><p>'+desc+'</p><p><a href="gendai-yokai.html">← 近現代妖怪の総合索引へ</a></p></div>\n'+local_search+'<section id="gendaiResults" aria-label="'+label+'の一覧"><h2>'+label+'の一覧</h2><p>追加が新しい順に掲載しています。</p><div class="gendai-card-grid" id="gendaiCardGrid">\n'+'\n'.join(subset)+'\n</div></section>\n'
   if slug in ROUTES:
    # Start with a scene, and keep the publication order available.
    name,order=ROUTES[slug]
