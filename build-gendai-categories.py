@@ -11,7 +11,7 @@ SPA=json.loads((ROOT/'sauna-art.json').read_text())
 PAINTINGS = json.loads((ROOT/'gendai-art.json').read_text())
 # The historical publication order remains the default. These are optional reading sequences.
 ROUTES = {
- 'shokuba': ('職場の一日', 'zenin-cc-bou midoku-uba iioki-jii kage-watashi kazami-bou mitabi-teburinyudo matome-ma sewayaki-baba iatsu-gui hito-goma zunen nagari-gitsune kenson-danuki koutou-boomerang-hagebou'.split()),
+ 'shokuba': ('職場の一日', 'zenin-cc-bou midoku-uba iioki-jii kage-watashi kazami-bou mitabi-teburinyudo kimetsuke-oni matome-ma sewayaki-baba iatsu-gui hito-goma zunen shu-nyudo nagari-gitsune kenson-danuki koutou-boomerang-hagebou'.split()),
  'sauna': ('ひと風呂、十体。', 'tamuroh kerorinpa asefurashi loyly-mugenbou neppa-jizou bichonse mizu-moguri isu-gui ashi-nure samesi-rounin'.split())
 }
 CATEGORIES = [
@@ -123,10 +123,10 @@ def moment(match):
 
 def pairs(records):
  items=[]
- for i,(a,b,title,note) in enumerate(PAIRS,1):
-  links=''.join(f'<a href="gendai/{k}.html">{records[k][1]["data-name"]} <span aria-hidden="true">↗</span></a>' for k in (a,b))
+ for i,(*members,title,note) in enumerate(PAIRS,1):
+  links=''.join(f'<a href="gendai/{k}.html">{records[k][1]["data-name"]} <span aria-hidden="true">↗</span></a>' for k in members)
   items.append(f'<details class="gy-duo" name="duet"><summary><span>{i:02d}</span>{escape(title)}</summary><p>{escape(note)}</p><div>{links}</div></details>')
- return '<details id="gyPairs" name="contents" class="gy-pane"><summary>二体で読む <small>'+str(len(items))+'組</small></summary><div class="gy-matches">'+''.join(items)+'</div><a class="gy-pair-end" href="#gySearch">検索へ進む ↓</a></details>'
+ return '<details id="gyPairs" name="contents" class="gy-pane"><summary>読み比べる <small>'+str(len(items))+'組</small></summary><div class="gy-matches">'+''.join(items)+'</div><a class="gy-pair-end" href="#gySearch">検索へ進む ↓</a></details>'
 
 def tools(search):
  search=search.replace('type="text"','type="search"').replace('placeholder="妖怪名・場所・記録・条件で検索"','placeholder="名前や出来事を検索　例：終電、会議"')
@@ -151,10 +151,15 @@ def catalogue(source,records,nav,search):
  return prefix+'<div class="wrap">\n'+series_title()+hero(records)+contents+'\n'+search+sequence
 
 def companion(kind,records):
- left,right,title,desc=next(row for row in PAIRS if kind in row[:2])
- other=left if kind==right else right
- pic=artwork(other).replace('src="','src="../')
- return f'''<!-- READ TOGETHER --><aside class="gy-companion"><div><small>二体で読む</small><h2>{escape(title)}</h2><p>{escape(desc)}</p></div><a href="{other}.html">{pic}<span>{records[other][1]['data-name']}を読む →</span></a></aside><!-- /READ TOGETHER -->\n'''
+ *members,title,desc=next(row for row in PAIRS if kind in row[:-2])
+ label='二体で読む' if len(members)==2 else '三体で読む'
+ links=[]
+ for other in members:
+  if other==kind: continue
+  pic=artwork(other).replace('src="','src="../')
+  links.append(f'<a href="{other}.html">{pic}<span>{records[other][1]["data-name"]}を読む →</span></a>')
+ targets=links[0] if len(links)==1 else '<div class="gy-companions">'+''.join(links)+'</div>'
+ return f'''<!-- READ TOGETHER --><aside class="gy-companion"><div><small>{label}</small><h2>{escape(title)}</h2><p>{escape(desc)}</p></div>{targets}</aside><!-- /READ TOGETHER -->\n'''
 
 
 def illustrated_record(s,kind,name):
@@ -267,8 +272,11 @@ def build():
   return markup if current is None else markup.replace('<section class="gendai-category-nav" aria-label="カテゴリ別の索引"><h2>カテゴリから探す</h2>', '<details class="gendai-category-nav"><summary>ほかのカテゴリから探す</summary>').replace('</section>', '</details>')
  records={Path(a['href']).stem:(card,a) for card,a in cards}
  assert set(PAINTINGS)==set(records)-set(ROUTES['shokuba'][1])-set(ROUTES['sauna'][1])
- assert set(records)==set(MOMENTS)==set(k for row in PAIRS for k in row[:2])
- assert 2*len(PAIRS)==len(records)
+ # Each entry belongs to one reading group. A trio can accompany the existing pairs.
+ assert all(len(row) in (4,5) for row in PAIRS)
+ members=[k for row in PAIRS for k in row[:-2]]
+ assert set(records)==set(MOMENTS)==set(members)
+ assert len(members)==len(records)
  prefix=source[:source.index('<div class="wrap">')].replace('class="creative-work gy-index"','class="creative-work"')
  prefix=prefix.replace('class="creative-work"', 'class="creative-work gy-category"')+'<div class="wrap">\n<div class="pref-head"><div class="region-tag"><a href="gendai-yokai.html">近現代妖怪</a>　／　創作</div><h1>近現代妖怪</h1></div>\n'+nav()+'\n'
  suffix=source[source.index('<footer class="sitefoot">'):]
@@ -276,6 +284,9 @@ def build():
  if 'class="gy-find"' not in search: search=tools(search)
  search=re.sub(r'(?m)^[ \t]+$', '', search)
  search=search.replace('名前や出来事を検索　例：終電、会議','名前や出来事を検索　例　終電')
+ # The dropdown and the adjacent category links must show the same counts.
+ totals={'':len(cards),**counts}
+ search=re.sub(r'(<option value="([^"]*)">[^<]*?（)\d+体）',lambda m:m[1]+str(totals[m[2]])+'体）',search)
  index.write_text(catalogue(source,records,nav,search))
  for key,slug,label in CATEGORIES:
   path=filename(slug);url=BASE+path;title=label+' ｜ 近現代妖怪 ｜ 一見坊の【日本妖怪学体系】'
@@ -352,6 +363,6 @@ def build():
   s=re.sub(r'(<loc>'+re.escape(BASE+path)+r'</loc><lastmod>)[^<]+',lambda m:m[1]+RELEASE,s)
  sitemap.write_bytes(s.encode())
  llms=ROOT/'llms.txt';s=llms.read_text();s=re.sub(r'\n<!-- GENDAI CATEGORIES -->.*?<!-- /GENDAI CATEGORIES -->\n','\n',s,flags=re.S)
- s=s.rstrip()+'\n\n<!-- GENDAI CATEGORIES -->\n## 近現代妖怪のカテゴリ別索引\n既存の16カテゴリと大妖怪の一覧。各索引は完全な創作であり、実在の伝承ではありません。全'+str(len(cards))+'体をそれぞれの挿絵とともに掲載しています。職場14体と温浴施設・サウナ10体は、新着順のほかに場面順でも読めます。\n'+''.join('- '+label+f'（{counts[key]}体） '+BASE+filename(slug)+'\n' for key,slug,label in CATEGORIES)+'<!-- /GENDAI CATEGORIES -->\n';llms.write_text(s)
+ s=s.rstrip()+'\n\n<!-- GENDAI CATEGORIES -->\n## 近現代妖怪のカテゴリ別索引\n既存の16カテゴリと大妖怪の一覧。各索引は完全な創作であり、実在の伝承ではありません。全'+str(len(cards))+'体をそれぞれの挿絵とともに掲載しています。職場'+str(counts['職場にいる妖怪'])+'体と温浴施設・サウナ'+str(counts['温浴施設とサウナにいる妖怪'])+'体は、新着順のほかに場面順でも読めます。\n'+''.join('- '+label+f'（{counts[key]}体） '+BASE+filename(slug)+'\n' for key,slug,label in CATEGORIES)+'<!-- /GENDAI CATEGORIES -->\n';llms.write_text(s)
  print(f'Built {len(CATEGORIES)} category indexes from {len(cards)} yokai.')
 if __name__=='__main__': build()
