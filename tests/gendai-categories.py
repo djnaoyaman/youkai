@@ -51,3 +51,34 @@ for slug,art in paintings.items():
  digests.add(hashlib.sha256((ROOT/src).read_bytes()).digest())
 assert len(digests)==len(paintings)
 print('PASS: individual paintings, thumbnails, alt text, and structured data',len(paintings))
+
+# Check full coverage including the office and bath series, and both directions of every pairing.
+catalogue={Path(a['href']).stem:a for a in cards}
+art={**paintings,**build['SPA'],**json.loads((ROOT/'workplace-art.json').read_text())}
+assert set(catalogue)==set(art)==set(build['MOMENTS'])
+assert index.count('class="gy-moment"')==len(catalogue)
+assert index.count('class="gy-cover"')==len(build['SERIES'])==5
+assert index.count('class="gy-duo"')==len(build['PAIRS'])
+paired=set()
+full=set()
+small=set()
+for a,b,title,note in build['PAIRS']:
+ assert a!=b and title and note
+ for slug,other in [(a,b),(b,a)]:
+  assert slug not in paired,slug
+  paired.add(slug)
+  page=(ROOT/catalogue[slug]['href']).read_text()
+  assert page.count('class="gy-companion"')==1,slug
+  aside=re.search(r'<aside class="gy-companion">.*?</aside>',page,re.S)[0]
+  assert f'href="{other}.html"' in aside,slug
+  assert page.count('<figure class="gy-print')==1,slug
+  image=attrs(re.search(r'<figure class="gy-print[^"]*">(<img[^>]+>)',page)[1])
+  assert image['alt']==art[slug]['alt'] and catalogue[slug]['data-name'] in image['alt'],slug
+  assert (int(image['width']),int(image['height']))==(art[slug]['width'],art[slug]['height']),slug
+  assert image['src']=='../'+attrs(build['artwork'](slug,True))['src'],slug
+  thumb=attrs(build['artwork'](slug))['src']
+  assert 'src="'+thumb+'"' in index,slug
+  full.add(hashlib.sha256((ROOT/'gendai'/image['src']).read_bytes()).digest())
+  small.add(hashlib.sha256((ROOT/thumb).read_bytes()).digest())
+assert paired==set(catalogue) and len(full)==len(small)==len(cards)
+print(f'PASS: {len(cards)} distinct paintings and thumbnails, {len(paired)//2} reciprocal pairings, five covers')
