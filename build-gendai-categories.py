@@ -7,18 +7,13 @@ import re, json
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://djnaoyaman.github.io/youkai/'
 RELEASE = '2026-12-29'
+SPA=json.loads((ROOT/'sauna-art.json').read_text())
 PAINTINGS = json.loads((ROOT/'gendai-art.json').read_text())
 # The historical publication order remains the default. These are optional reading sequences.
 ROUTES = {
  'shokuba': ('職場の一日', 'zenin-cc-bou midoku-uba iioki-jii kage-watashi kazami-bou mitabi-teburinyudo matome-ma sewayaki-baba iatsu-gui hito-goma zunen nagari-gitsune kenson-danuki koutou-boomerang-hagebou'.split()),
  'sauna': ('ひと風呂、十体。', 'tamuroh kerorinpa asefurashi loyly-mugenbou neppa-jizou bichonse mizu-moguri isu-gui ashi-nure samesi-rounin'.split())
 }
-PAIRS = [
- ('midoku-uba','kidoku-tsuki','同じ六時間','片方は返事を寝かせる。もう片方は、同じ画面を十七回開いた。'),
- ('hito-goma','zunen','組織改革の正体','同じ机で、一体は駒を動かし、もう一体は盤ごと描き直す。'),
- ('matome-ma','samesi-rounin','会議が終わったら、ひと風呂。','会議の意見はあんなにうまくまとめたのに、夕飯が決まらない。'),
- ('isu-gui','nokorihitoseki-okina','帰り道の小さな救い','外気浴では空かなかった椅子が、帰りの満員電車で一つだけ空いた。')
-]
 CATEGORIES = [
  ('__DAI__','daiyokai','大妖怪のみ'),('産業革命','sangyo','産業革命'),
  ('モータリゼーション','motorization','モータリゼーション'),('IT革命','it','IT革命'),
@@ -53,7 +48,7 @@ def enrich(match):
  extra=' data-condition="'+escape(condition)+'"'
  for title,order in ROUTES.values():
   if slug in order: extra+=' data-scene="'+str(order.index(slug)+1)+'"'
- art=artwork(slug)
+ art=artwork(slug).replace('loading="lazy"','loading="lazy" fetchpriority="low"')
  preview=('<span class="gendai-card-art">'+art+'</span>') if art else ''
  return re.sub(r'(<a\b[^>]*?)>',lambda m:m[1]+extra+'>'+preview,card,count=1)
 
@@ -90,12 +85,77 @@ def gates(records,category=None):
   html+=f'<a class="gy-gate" href="{link}">'+artwork(key,bool(category))+f'<span><small>{label}</small><b>{a["data-name"]}</b><span>{escape(quote)}</span><strong>{action} →</strong></span></a>'
  return html+'</div>'
 
+READING=json.loads((ROOT/'gendai-reading.json').read_text())
+PAIRS=READING['pairs']
+MOMENTS=READING['moments']
+SERIES=[
+ ('shuudenmachi-jii','運行記録には、五十二秒の遅れ。あの人には、家に帰れた五十二秒。','いつもより長く開いた扉。駅員帽の下で、誰が時計を確かめているだろう。'),
+ ('futakatame-oni','「力、入れてないよ」と言われた。鬼がもう手を離したのだ。','二人目の手に渡るまで、瓶の上で何が踏ん張っていたのだろう。'),
+ ('akegata-baba','昼なら笑えることが、なぜ夜明け前には胸に刺さるのだろう。','窓が白む頃、古い記憶を引き出しているのは誰だろう。'),
+ ('joriko','いつもの人が、あの席に座ると判断を変える。席のほうに何かいる。','部屋の誰もが資料を見ている。椅子の背に重なる顔は、いくつあるだろう。'),
+ ('fukuin-mushi','人を運び続けた車両には、降りていった人の重みが残る。','窪んだ座席のすぐ上に、小さな白い翅が見えるだろうか。')
+]
+def hero(records):
+ out=['<section class="gy-show" aria-label="絵から読む、五つの場面">']
+ for i,(k,line,tip) in enumerate(SERIES):
+  a=records[k][1]; art=PAINTINGS[k]
+  cue=('終電が、','蓋が、','失敗を','会議で','背もたれが、')[i]
+  line1,mark,line2=MOMENTS[k].partition(cue)
+  assert mark and line2
+  scene='<span>'+escape(line1+mark)+'</span><span>'+escape(line2)+'</span>'
+  img=artwork(k,True).replace('alt=""','alt="'+escape(art['alt'])+'"')
+  if i==0:img=img.replace('loading="eager"','loading="eager" fetchpriority="high"')
+  slide=f'''<article class="gy-cover" data-tip="{escape(tip)}">
+<figure class="gy-frame">{img}</figure>
+<div class="gy-copy"><div class="gy-supra">絵から読む <i></i> {i+1:02d} / {len(SERIES):02d}</div>
+<h2>{scene}</h2>
+<div class="gy-gloss"><span>{a['data-name']}</span> {a['data-kana']}</div>
+<p>{line}</p>
+<a class="gy-read" href="{a['href']}">この話を読む <span aria-hidden="true">→</span></a></div></article>'''
+  if i:slide='<template>'+slide+'</template>'
+  out.append(slide)
+ return ''.join(out)+'''<div class="gy-turn" hidden><button type="button" aria-label="前の場面">←</button><button type="button" aria-label="次の場面">→</button></div><span class="gy-sr" role="status"></span></section>'''
+
+def moment(match):
+ card=re.sub(r'<span class="gy-moment">.*?</span>','',match[0])
+ k=Path(attrs(card)['href']).stem
+ return card.replace('<span class="gendai-card-lede">','<span class="gy-moment">'+escape(MOMENTS[k])+'</span><span class="gendai-card-lede">')
+
 def pairs(records):
- html='<details class="gy-pairs"><summary>二体で読む　<span>四つの読み合わせ</span></summary>'
- for a,b,title,desc in PAIRS:
-  links=' ／ '.join(f'<a href="gendai/{k}.html">{records[k][1]["data-name"]}</a>' for k in (a,b))
-  html+=f'<div><b>{title}</b><p>{desc}</p>{links}</div>'
- return html+'</details>'
+ items=[]
+ for i,(a,b,title,note) in enumerate(PAIRS,1):
+  links=''.join(f'<a href="gendai/{k}.html">{records[k][1]["data-name"]} <span aria-hidden="true">↗</span></a>' for k in (a,b))
+  items.append(f'<details class="gy-duo" name="duet"><summary><span>{i:02d}</span>{escape(title)}</summary><p>{escape(note)}</p><div>{links}</div></details>')
+ return '<details id="gyPairs" name="contents" class="gy-pane"><summary>二体で読む <small>'+str(len(items))+'組</small></summary><div class="gy-matches">'+''.join(items)+'</div><a class="gy-pair-end" href="#gySearch">検索へ進む ↓</a></details>'
+
+def tools(search):
+ search=search.replace('type="text"','type="search"').replace('placeholder="妖怪名・場所・記録・条件で検索"','placeholder="名前や出来事を検索　例：終電、会議"')
+ s=search[search.index('<div class="gendai-search-wrap">'):search.index('<!-- FIND END -->')].strip()
+ s=s.replace('<div class="gendai-search-count" id="gendaiSearchCount" role="status"></div>','')
+ return '''<!-- FIND START --><div class="gy-find" id="gySearch"><div class="gy-toolrow">'''+s+'''<div class="gy-options" hidden><button type="button" data-layout="art" aria-pressed="true">挿絵</button><button type="button" data-layout="list" aria-pressed="false">目録</button><button type="button" data-only aria-pressed="false">栞</button></div></div>
+<div class="gy-resultbar"><span id="gendaiSearchCount" role="status"></span><button type="button" class="gy-clear" hidden>絞り込みを解除</button></div></div><!-- FIND END -->'''
+
+def series_title():
+ return '''<header class="gy-title"><div><h1>近現代妖怪</h1><span class="gy-seal">創作</span></div><p>日常の出来事に、姿と名前を与えてみる。<br>絵の中の人が気づかないもの、見えますか。</p><a href="#gySearch">全'''+str(len(MOMENTS))+'''体を探す <span aria-hidden="true">↓</span></a></header>'''
+
+def catalogue(source,records,nav,search):
+ essays=re.search(r'<!-- ESSAYS -->(.*?)<!-- /ESSAYS -->',source,re.S)
+ old=essays[1] if essays else source[source.index('<div class="stance-box">'):source.index('<section id="gendaiResults"')].strip()
+ browse=nav().replace('<section class="gendai-category-nav" aria-label="カテゴリ別の索引"><h2>カテゴリから探す</h2>','<details class="gy-pane" name="contents"><summary>分類から探す</summary>').replace('</section>','</details>')
+ context='<details class="gy-pane" name="contents" id="gyEssay"><summary>妖怪が生まれるまで</summary><div class="gy-essay"><p class="gy-thesis">時刻表では間に合わないのに、乗れた。間に合うはずなのに、乗れなかった。時刻表と足どりのあいだに、二体の妖怪がいる。</p><p class="gy-examples"><a href="gendai/shuudenmachi-jii.html">終電待ち爺を読む →</a><a href="gendai/norikaenogashi-bou.html">乗り換え逃し坊を読む →</a></p><!-- ESSAYS -->'+old+'<!-- /ESSAYS --></div></details>'
+ browse=browse.replace('<div class="gendai-category-links">','<div class="gy-examples"><a href="gendai-category-shokuba.html?order=scene">職場の一日をたどる →</a><a href="gendai-category-sauna.html?order=scene">サウナを巡る →</a></div><div class="gendai-category-links">')
+ contents='<div class="gy-contents">'+browse+pairs(records)+context+'</div>'
+ prefix=source[:source.index('<div class="wrap">')].replace('class="creative-work"','class="creative-work gy-index"')
+ sequence=source[source.index('<section id="gendaiResults"'):]
+ sequence=re.sub(r'(<h2>新しく加わった妖怪から</h2>)\s*<p>[^<]+</p>',r'\1',sequence)
+ return prefix+'<div class="wrap">\n'+series_title()+hero(records)+contents+'\n'+search+sequence
+
+def companion(kind,records):
+ left,right,title,desc=next(row for row in PAIRS if kind in row[:2])
+ other=left if kind==right else right
+ pic=artwork(other).replace('src="','src="../')
+ return f'''<!-- READ TOGETHER --><aside class="gy-companion"><div><small>二体で読む</small><h2>{escape(title)}</h2><p>{escape(desc)}</p></div><a href="{other}.html">{pic}<span>{records[other][1]['data-name']}を読む →</span></a></aside><!-- /READ TOGETHER -->\n'''
+
 
 def illustrated_record(s,kind,name):
  # Keep the independently designed social cards, text, and original publication dates.
@@ -124,7 +184,14 @@ def illustrated_record(s,kind,name):
 def articles(s,slug,key,a,records):
  name=a['data-name']; kind=Path(a['href']).stem
  if kind in PAINTINGS: s=illustrated_record(s,kind,name)
- if slug not in ROUTES and not any(kind in row[:2] for row in PAIRS): return s
+ s=s.replace('<body class="creative-work">','<body class="creative-work gy-entry">')
+ if '../gendai-reading.js' not in s:
+  s=s.replace('</head>','<script defer src="../gendai-reading.js"></script>\n</head>')
+ if slug=='sauna':
+  art=SPA[kind]
+  src='parallax-'+kind+'.jpg'
+  fig=f'<figure class="gy-print gy-bath"><img src="../{src}" width="{art["width"]}" height="{art["height"]}" alt="{escape(art["alt"])}" decoding="async" fetchpriority="high"></figure>'
+  s=re.sub(r'<section class="parallax-section reveal sauna-parallax".*?</section>|<figure class="gy-print gy-bath">.*?</figure>',lambda m:fig,s,flags=re.S)
  s=re.sub(r'<!-- READ TOGETHER -->.*?<!-- /READ TOGETHER -->\s*','',s,flags=re.S)
  s=re.sub(r'<!-- READING ORDER -->.*?<!-- /READING ORDER -->\s*','',s,flags=re.S)
  s=re.sub(r'<!-- WORKPLACE ART -->.*?<!-- /WORKPLACE ART -->\s*(?=<div class="record-body">)','',s,flags=re.S)
@@ -140,6 +207,8 @@ def articles(s,slug,key,a,records):
   s=s.replace('<div class="record-body">',picture+'<div class="record-body">',1)
   for tag,value in [('og:image',BASE+src),('twitter:image',BASE+src),('og:image:width',str(art['width'])),('og:image:height',str(art['height'])),('og:image:alt',alt),('twitter:image:alt',alt)]:
    s=re.sub(r'(<meta (?:name|property)="'+tag+r'" content=")[^"]*',lambda m:m[1]+value,s)
+ if slug not in ROUTES and kind not in ('kidoku-tsuki','nokorihitoseki-okina'):
+  return s.replace('<div class="kaidan-prevnext',companion(kind,records)+'<div class="kaidan-prevnext',1)
  lede=clean(re.search(r'<div class="record-lede">(.*?)</div>',s,re.S)[1])
  desc='近現代妖怪「'+name+'」｜'+key+'。'+lede+' 一見坊による創作。'
  s=re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*',lambda m:m[1]+escape(desc,quote=True),s)
@@ -147,7 +216,7 @@ def articles(s,slug,key,a,records):
   obj=json.loads(m[1])
   if obj.get('@type')!='CreativeWork':return m[0]
   obj.update(description=desc,dateModified=RELEASE)
-  if slug=='shokuba':obj['image']=BASE+src
+  if slug in ROUTES:obj['image']=BASE+src
   return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False)+'</script>'
  s=re.sub(r'<script type="application/ld\+json">(.*?)</script>',structured,s,flags=re.S)
  share=quote('「'+name+'」　'+lede+'｜一見坊の近現代妖怪（創作）',safe='')
@@ -174,10 +243,7 @@ def articles(s,slug,key,a,records):
   opening='<details class="gy-other"><summary>カテゴリをまたいで読む</summary>'
   if opening not in s:
    s=re.sub(r'<div class="kaidan-prevnext">.*?</div>',lambda m:opening+m[0]+'</details>',s,count=1,flags=re.S)
- for left,right,title,desc in PAIRS:
-  if kind in (left,right):
-   other=left if kind==right else right
-   extra+=f'<!-- READ TOGETHER --><aside class="gy-companion"><small>二体で読む　／　{title}</small><p>{desc}</p><a href="{other}.html">{records[other][1]["data-name"]}を読む →</a></aside><!-- /READ TOGETHER -->\n'
+ extra+=companion(kind,records)
  marker=opening if slug in ROUTES else '<div class="kaidan-prevnext'
  return s.replace(marker,extra+marker,1)
 
@@ -188,6 +254,7 @@ def build():
  source=re.sub(r'<!-- GY OPEN -->.*?<!-- /GY OPEN -->\s*','',source,flags=re.S)
  source=re.sub(r'<a class="gendai-card\b.*?</a>',enrich,source,flags=re.S)
  source=re.sub(r'("dateModified": ")[^"]+',lambda m:m[1]+RELEASE,source)
+ source=re.sub(r'<a class="gendai-card\b.*?</a>',moment,source,flags=re.S)
  cards=[(s,attrs(s)) for s in re.findall(r'<a class="gendai-card\b.*?</a>',source,re.S)]
  assert len(cards)==len({a['href'] for s,a in cards})
  counts={key:sum(a['data-dai']=='1' if key=='__DAI__' else a['data-era']==key for s,a in cards) for key,_,_ in CATEGORIES}
@@ -198,19 +265,18 @@ def build():
    links.append('<a href="'+filename(slug)+'"'+(' aria-current="page"' if key==current else '')+'>'+label+'<span>'+str(counts[key])+'体</span></a>')
   markup = '<!-- GENDAI CATEGORY NAV START -->\n<section class="gendai-category-nav" aria-label="カテゴリ別の索引"><h2>カテゴリから探す</h2><div class="gendai-category-links">'+''.join(links)+'</div></section>\n<!-- GENDAI CATEGORY NAV END -->'
   return markup if current is None else markup.replace('<section class="gendai-category-nav" aria-label="カテゴリ別の索引"><h2>カテゴリから探す</h2>', '<details class="gendai-category-nav"><summary>ほかのカテゴリから探す</summary>').replace('</section>', '</details>')
- source=re.sub(r'<!-- GENDAI CATEGORY NAV START -->.*?<!-- GENDAI CATEGORY NAV END -->\s*','',source,flags=re.S)
- source=source.replace('<div class="stance-box">',nav()+'\n\n<div class="stance-box">',1)
- if 'gendai-categories.css' not in source:
-  source=source.replace('<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="gendai-categories.css">')
- # Keep all existing cards, dates and order intact.
  records={Path(a['href']).stem:(card,a) for card,a in cards}
- assert set(PAINTINGS) == set(records)-set(ROUTES['shokuba'][1])-set(ROUTES['sauna'][1]), 'Missing or unlisted illustration'
- opening='<!-- GY OPEN -->'+gates(records)+pairs(records)+'<!-- /GY OPEN -->\n'
- index.write_text(source.replace('<!-- GENDAI CATEGORY NAV START -->',opening+'<!-- GENDAI CATEGORY NAV START -->',1))
- prefix=source[:source.index('<div class="stance-box">')]
+ assert set(PAINTINGS)==set(records)-set(ROUTES['shokuba'][1])-set(ROUTES['sauna'][1])
+ assert set(records)==set(MOMENTS)==set(k for row in PAIRS for k in row[:2])
+ assert 2*len(PAIRS)==len(records)
+ prefix=source[:source.index('<div class="wrap">')].replace('class="creative-work gy-index"','class="creative-work"')
+ prefix=prefix.replace('class="creative-work"', 'class="creative-work gy-category"')+'<div class="wrap">\n<div class="pref-head"><div class="region-tag"><a href="gendai-yokai.html">近現代妖怪</a>　／　創作</div><h1>近現代妖怪</h1></div>\n'+nav()+'\n'
  suffix=source[source.index('<footer class="sitefoot">'):]
  search=re.search(r'<!-- FIND START -->.*?<!-- FIND END -->',source,re.S).group()
- prefix=prefix.replace(search,'')
+ if 'class="gy-find"' not in search: search=tools(search)
+ search=re.sub(r'(?m)^[ \t]+$', '', search)
+ search=search.replace('名前や出来事を検索　例：終電、会議','名前や出来事を検索　例　終電')
+ index.write_text(catalogue(source,records,nav,search))
  pagination=re.search(r'<nav class="gendai-pagination".*?</style>',source,re.S)
  if not pagination:
   pagination=re.search(r'<div class="gendai-pagination".*?</style>',source,re.S)
@@ -253,7 +319,7 @@ def build():
   collection={'@context':'https://schema.org','@type':'CollectionPage','name':label,'url':url,'description':desc,'mainEntity':{'@type':'ItemList','numberOfItems':len(subset),'itemListElement':[{'@type':'ListItem','position':i+1,'url':BASE+attrs(s)['href'],'name':attrs(s)['data-name']} for i,s in enumerate(subset)]}}
   head=head.replace('</head>',''.join('<script type="application/ld+json">'+json.dumps(o,ensure_ascii=False)+'</script>\n' for o in [breadcrumb,collection])+'</head>')
   local_search=re.sub(r'<div class="gendai-search-filters">.*?</div>','<select id="gendaiFilterEra" hidden aria-label="現在のカテゴリ"><option value="">'+label+'</option></select>',search,flags=re.S)
-  local_search=local_search.replace('妖怪名・場所・記録・条件で検索','このカテゴリの妖怪を検索')
+  local_search=local_search.replace('名前や出来事を検索　例　終電','このカテゴリの妖怪を検索')
   tail=suffix.replace(BASE+'gendai-yokai.html',url).replace(quote(BASE+'gendai-yokai.html',safe=''),quote(url,safe='')).replace(quote('近現代妖怪（完全創作）',safe=''),quote(label+'（近現代妖怪）',safe=''))
   tail=tail.replace('entry/s/djnaoyaman.github.io/youkai/gendai-yokai.html','entry/s/djnaoyaman.github.io/youkai/'+path)
   body='<div class="stance-box"><p>'+desc+'</p><p><a href="gendai-yokai.html">← 近現代妖怪の総合索引へ</a></p></div>\n'+local_search+'<section id="gendaiResults" aria-label="'+label+'の一覧"><h2>'+label+'の一覧</h2><p>追加が新しい順に掲載しています。</p><div class="gendai-card-grid" id="gendaiCardGrid">\n'+'\n'.join(subset)+'\n</div></section>\n'+pagination.group()+'\n'
@@ -264,6 +330,7 @@ def build():
    head=head.replace('<!-- GENDAI CATEGORY NAV START -->',gates(records,slug)+'<!-- GENDAI CATEGORY NAV START -->')
    controls=f'<div class="gy-switch" hidden><button type="button" data-mode="new" aria-pressed="true">新着順</button><button type="button" data-mode="scene" aria-pressed="false">{name}</button></div>'
    body=body.replace('<p>追加が新しい順に掲載しています。</p>',controls)
+  body=body.replace('<p>追加が新しい順に掲載しています。</p>','')
   body=body.replace('class="gendai-card-grid"','class="gendai-card-grid gendai-art-grid"')
   (ROOT/path).write_text(head+body+tail)
  for _,a in cards:
