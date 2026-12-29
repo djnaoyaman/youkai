@@ -11,6 +11,7 @@ for key,slug,label in categories:
  actual=[attrs(s)['href'] for s in re.findall(r'<a class="gendai-card\b.*?</a>',page,re.S)]
  expected=[a['href'] for a in cards if (a['data-dai']=='1' if key=='__DAI__' else a['data-era']==key)]
  assert actual==expected,(label,actual,expected)
+ assert f'<option value="{key}">{label}（{len(expected)}体）</option>' in index
  assert f'<h1>{label}</h1>' in page
  assert f'<link rel="canonical" href="{base}{filename(slug)}">' in page
  assert '完全な創作' in page
@@ -52,7 +53,7 @@ for slug,art in paintings.items():
 assert len(digests)==len(paintings)
 print('PASS: individual paintings, thumbnails, alt text, and structured data',len(paintings))
 
-# Check full coverage including the office and bath series, and both directions of every pairing.
+# Check full coverage, including office and bath, and every reciprocal reading link.
 catalogue={Path(a['href']).stem:a for a in cards}
 art={**paintings,**build['SPA'],**json.loads((ROOT/'workplace-art.json').read_text())}
 assert set(catalogue)==set(art)==set(build['MOMENTS'])
@@ -62,15 +63,19 @@ assert index.count('class="gy-duo"')==len(build['PAIRS'])
 paired=set()
 full=set()
 small=set()
-for a,b,title,note in build['PAIRS']:
- assert a!=b and title and note
- for slug,other in [(a,b),(b,a)]:
+assert f'すべてのカテゴリ（{len(cards)}体）' in index
+groups=re.findall(r'<details class="gy-duo".*?</details>',index,re.S)
+for group,(*members,title,note) in zip(groups,build['PAIRS']):
+ assert 2<=len(members)<=3 and len(members)==len(set(members)) and title and note
+ assert re.findall(r'href="gendai/([^"]+)\.html"',group)==members
+ for slug in members:
   assert slug not in paired,slug
   paired.add(slug)
   page=(ROOT/catalogue[slug]['href']).read_text()
   assert page.count('class="gy-companion"')==1,slug
   aside=re.search(r'<aside class="gy-companion">.*?</aside>',page,re.S)[0]
-  assert f'href="{other}.html"' in aside,slug
+  assert re.findall(r'href="([^"]+)\.html"',aside)==[x for x in members if x!=slug],slug
+  assert ('二体で読む' if len(members)==2 else '三体で読む') in aside
   assert page.count('<figure class="gy-print')==1,slug
   image=attrs(re.search(r'<figure class="gy-print[^"]*">(<img[^>]+>)',page)[1])
   assert image['alt']==art[slug]['alt'] and catalogue[slug]['data-name'] in image['alt'],slug
@@ -81,4 +86,4 @@ for a,b,title,note in build['PAIRS']:
   full.add(hashlib.sha256((ROOT/'gendai'/image['src']).read_bytes()).digest())
   small.add(hashlib.sha256((ROOT/thumb).read_bytes()).digest())
 assert paired==set(catalogue) and len(full)==len(small)==len(cards)
-print(f'PASS: {len(cards)} distinct paintings and thumbnails, {len(paired)//2} reciprocal pairings, five covers')
+print(f'PASS: {len(cards)} distinct paintings and thumbnails, {len(groups)} reciprocal reading groups, five covers')

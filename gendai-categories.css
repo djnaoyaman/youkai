@@ -200,6 +200,7 @@ body.gy-entry .record .record-body p{font:400 clamp(17px,1.58vw,19px)/2.12 var(-
 .gy-rail button:before{content:'';width:12px;height:17px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
 .gy-notice{font-size:12px;color:var(--gy-copy);text-align:right;margin-left:auto}
 .gy-entry .gy-companion{display:grid;grid-template-columns:1.65fr 1fr;align-items:center;gap:clamp(14px,3vw,34px);border-top:1px solid var(--gy-ink);padding:26px 0;margin-top:10px}
+.gy-companions{display:grid;gap:18px}
 .gy-companion small{font-size:13px;letter-spacing:.1em}
 .gy-companion h2{font:700 clamp(19px,2vw,25px)/1.65 var(--gy-min);margin:6px 0 9px;text-wrap:balance}
 .gy-companion p{font:400 16px/1.9 var(--gy-min)}
@@ -288,6 +289,7 @@ body.gy-entry .record .record-body p{font:400 clamp(17px,1.58vw,19px)/2.12 var(-
  .gy-entry .gy-companion{display:block}
  .gy-companion a{display:grid;grid-template-columns:38% 1fr;gap:16px;align-items:center;margin-top:17px}
  .gy-companion img{margin:0}
+ .gy-companions{gap:0}
  .gy-magnify{flex-wrap:wrap;justify-content:center;gap:12px}
  .gy-magnify .gy-legend{flex-basis:100%;font-size:14px}
 }
