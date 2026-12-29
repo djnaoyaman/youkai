@@ -176,7 +176,6 @@
   const grid = get('gendaiCardGrid');
   if (!grid) return;
   const input = get('gendaiSearchInput'), era = get('gendaiFilterEra');
-  const prev = get('gendaiPrev'), next = get('gendaiNext');
   const switcher = document.querySelector('.gy-switch');
   const cards = Array.from(grid.querySelectorAll('.gendai-card'));
   const set = new Set(cards.map(c => c.dataset.era));
@@ -194,20 +193,22 @@
   }
   exact.set('大妖怪','__DAI__');
   exact.set('大妖怪のみ','__DAI__');
-  let order = switcher ? mode : 'new', page = 0;
+  let order = switcher ? mode : 'new';
   const size=20, options=$('.gy-options'),only=$('[data-only]'),clear=$('.gy-clear');
   const source=history.state?.gYokai || {};
   let layout=source.layout==='list'?'list':'art', bookmarks=!!source.bookmarks;
-  page=Number(source.page)||0;
+  // Also accept return visits from the older, numbered catalogue.
+  const previousLimit=source.limit || (Number(source.page)+1)*size;
+  let limit=Number.isInteger(previousLimit) && previousLimit>=size ? previousLimit : size;
+  let matches=[];
   input.value=source.q || '';era.value=source.era||'';
   options.hidden=false;
   const id=c=>c.pathname.split('/').pop();
-  const pageNav=$('.gendai-pagination');
-  const numbers=make('div','gy-numbers');
-  pageNav.insertBefore(numbers,next);
+  const progress=make('div','gy-stream');
   const back=make('a','gy-search-back','検索・絞り込みへ ↑');
   back.href='#gySearch';
-  pageNav.after(back);
+  $('.gendai-pagination')?.remove();
+  grid.after(progress,back);
   const search=$('#gySearch');
   search.tabIndex=-1;
   $('.gy-pair-end')?.addEventListener('click',e=>{
@@ -215,8 +216,9 @@
     search.focus({preventScroll:true});search.scrollIntoView({block:'start'});
   });
   // The query stays inside this session history entry. Never append it to links.
-  function remember(anchor=''){
-    try {history.replaceState({...history.state,gYokai:{q:input.value,era:era.value,page,layout,bookmarks,anchor}},'')} catch {}
+  function remember(card){
+    retain({gYokai:{q:input.value,era:era.value,limit,layout,bookmarks,
+      anchor:card ? id(card) : '', offset:card?.getBoundingClientRect().top}});
   }
   function setOrder(){
     if (!switcher) return;
@@ -227,17 +229,48 @@
     list.forEach(c=>{c.search='?order='+order;grid.append(c)});
   }
   const belongs=(c,label)=>!label||(label==='__DAI__'?c.dataset.dai==='1':c.dataset.era===label);
-  function move(p){
-    page=p;render();remember();
-    heading.tabIndex=-1;heading.focus({preventScroll:true});
-    get('gendaiResults').scrollIntoView({block:'start',behavior:'instant'});
+  function updateCount(){
+    const total=matches.length, count=Math.min(total,limit);
+    progress.hidden=total<=size;
+    progress.textContent=count<total ? total+'体中 '+count+'体を表示' : '全'+total+'体を表示しました';
+    back.hidden=total<6;
+    get('gendaiSearchCount').textContent=total?
+      (count<total ? progress.textContent : total+'体'):
+      (bookmarks&&!input.value.trim()&&!era.value?'各話の「栞を挟む」で、この端末に保存できます。':'該当する妖怪はいません。別の言葉でお試しください。');
   }
+  // All cards already have static links. Only reveal the next batch, leaving
+  // earlier cards, keyboard focus and the user's scroll position in place.
+  function appendBatch(){
+    if(restoring || limit>=matches.length)return;
+    for(const card of matches.slice(limit,limit+size)){
+      card.hidden=false;
+      card.classList.add('is-visible');
+    }
+    limit+=size;
+    updateCount();
+    remember();
+  }
+  // Check the distance once per frame, even when a fast swipe or End jumps
+  // straight past the last row into the footer.
+  const ahead=440;
+  let pending=false, restoring=!!source.anchor;
+  function checkEdge(){
+    if(restoring || pending || limit>=matches.length)return;
+    pending=true;
+    requestAnimationFrame(()=>{
+      pending=false;
+      if(limit<matches.length && progress.getBoundingClientRect().top<=innerHeight+ahead)appendBatch();
+    });
+  }
+  addEventListener('scroll',checkEdge,{passive:true});
+  addEventListener('resize',checkEdge);
+  grid.addEventListener('focusin',event=>{
+    if(event.target===matches[limit-1])appendBatch();
+  });
   function render(){
     const terms=input.value.trim().split(/\s+/).map(normalize).filter(Boolean);
-    const list=Array.from(grid.children).filter(c=>belongs(c,era.value) && (!bookmarks||saved.has(id(c))) &&
+    matches=Array.from(grid.children).filter(c=>belongs(c,era.value) && (!bookmarks||saved.has(id(c))) &&
       terms.every(t=>exact.has(t)?belongs(c,exact.get(t)):records.get(c).some(v=>v.includes(t))));
-    const total=list.length, pages=Math.ceil(total/size);
-    page=Math.max(0,Math.min(page,pages-1));
     const active=!!(terms.length||era.value||bookmarks);
     heading.textContent=active?(bookmarks?'栞を挟んだ妖怪':'検索結果'):defaultHeading;
     clear.hidden=!active;
@@ -245,49 +278,34 @@
     all('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(layout===b.dataset.layout)));
     only.setAttribute('aria-pressed',String(bookmarks));
     only.textContent='栞 '+cards.filter(c=>saved.has(id(c))).length;
-    const shown=new Set(list.slice(page*size,(page+1)*size));
+    const shown=new Set(matches.slice(0,limit));
     for (const c of cards){
       c.hidden=!shown.has(c);
       c.classList.toggle('gy-saved',saved.has(id(c)));
       if(!c.hidden)c.classList.add('is-visible');
     }
-    get('gendaiSearchCount').textContent=total?
-     (pages>1?total+'体中 '+(page*size+1)+'〜'+Math.min(total,(page+1)*size)+'体':total+'体'):
-     (bookmarks&&!terms.length&&!era.value?'各話の「栞を挟む」で、この端末に保存できます。':'該当する妖怪はいません。別の言葉でお試しください。');
-    get('gendaiPageStatus').textContent=pages?(page+1)+' / '+pages+'ページ':'';
-    prev.disabled=page===0;next.disabled=page+1>=pages;
-    pageNav.hidden=pages<=1;
-    back.hidden=total<6;
-    numbers.replaceChildren();
-    for(let i=0;i<pages;i++) {
-      const n=action((i+1)+'ページへ','gy-number',String(i+1));
-      if(page===i)n.setAttribute('aria-current','page');
-      n.onclick=()=>{move(i);};
-      numbers.append(n);
-    }
+    updateCount();
   }
   if(switcher)switcher.addEventListener('click',e=>{
     const b=e.target.closest('button[data-mode]');if(!b)return;
     order=b.dataset.mode;const url=new URL(location.href);url.searchParams.set('order',order);
     if(/^https?:$/.test(location.protocol)) history.replaceState(history.state,'',url);
-    page=0;setOrder();render();remember();
+    limit=size;setOrder();render();remember();
   });
   options.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b===only){bookmarks=!bookmarks;page=0;}
+    if(b===only){bookmarks=!bookmarks;limit=size;}
     else layout=b.dataset.layout;
     render();remember();
   });
-  function filter(){page=0;render();remember()}
+  function filter(){limit=size;render();remember()}
   clear.onclick=()=>{bookmarks=false;input.value='';era.value='';filter();input.focus({preventScroll:true})};
   input.addEventListener('input',filter);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();input.blur();search.scrollIntoView({block:'start'})}});
   era.addEventListener('change',filter);
-  prev.addEventListener('click',()=>move(page-1));
-  next.addEventListener('click',()=>move(page+1));
   grid.addEventListener('click',e=>{
     const link=e.target.closest('.gendai-card');
-    if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)remember(id(link));
+    if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)remember(link);
   });
   // details[name] is enhanced for browsers without native accordion grouping.
   for (const [selector,key] of [['.gy-pane','gyPane'],['.gy-duo','gyDuo']]) {
@@ -302,14 +320,23 @@
   setOrder();render();
   addEventListener('pageshow',e=>{
     saved=read();render();
-    const anchor=history.state?.gYokai?.anchor;
+    const {anchor,offset}=history.state?.gYokai||{};
+    // Browsers restore scroll before all list rows have their final height.
+    // Keep that scroll event from exposing extra batches or clearing the anchor.
+    restoring=!!anchor;
     if(!anchor)return;
     const card=cards.find(c=>id(c)===anchor&&!c.hidden);
-    if(card)requestAnimationFrame(()=>{
+    if(!card){restoring=false;remember();return;}
+    requestAnimationFrame(()=>{
       card.focus({preventScroll:true});
       const pos=card.getBoundingClientRect();
-      if(pos.bottom>innerHeight||pos.top<75)card.scrollIntoView({block:'center',behavior:'instant'});
+      if(Number.isFinite(offset) && offset<innerHeight && offset+pos.height>75){
+        window.scrollBy({top:pos.top-offset,behavior:'instant'});
+      }else if(pos.bottom>innerHeight||pos.top<75){
+        card.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      remember();
+      requestAnimationFrame(()=>{restoring=false});
     });
-    remember();
   });
 })();

@@ -26,6 +26,38 @@ try{
   await page.goto('http://127.0.0.1:8765/yokai/kappa.html');assert.equal(await page.locator('.brand-loading').count(),0);await page.locator('#navToggle').click();await page.locator('#navClose').click();
   results.push({width,height,passed:true});await context.close();
  }
+ // The modern catalogue keeps earlier rows in place as the reader scrolls.
+ for(const [width,height] of [[390,844],[1440,960]]){
+  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+  await context.addInitScript(()=>sessionStorage.setItem('youkai-brand-seen','1'));
+  const page=await context.newPage();
+  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+  await page.goto('http://127.0.0.1:8765/gendai-yokai.html');
+  const all=page.locator('#gendaiCardGrid .gendai-card');
+  const visible=page.locator('#gendaiCardGrid .gendai-card:not([hidden])');
+  const order=await all.evaluateAll(cards=>cards.map(c=>c.href));
+  assert.equal(new Set(order).size,order.length);
+  assert.equal(await page.locator('#gendaiNext,#gendaiPrev,.gy-number').count(),0);
+  for(let start=0;start<order.length;start+=20){
+   if(start)await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+   const end=Math.min(start+20,order.length);
+   await visible.nth(end-1).waitFor({state:'visible',timeout:5000});
+   assert.deepEqual(await visible.evaluateAll(cards=>cards.map(c=>c.href)),order.slice(0,end));
+   if(end===60){
+    const card=visible.nth(46);
+    await card.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await card.click();
+    await page.locator('.gy-back').click();
+    await page.waitForFunction(()=>document.activeElement===document.querySelectorAll('#gendaiCardGrid .gendai-card')[46]);
+    assert.equal(await visible.count(),end);
+   }
+  }
+  await page.locator('#gendaiSearchInput').fill('終電待ち爺');
+  assert.ok(await visible.count()>0 && await visible.count()<=20);
+  await page.locator('.gy-clear').click();
+  assert.equal(await visible.count(),Math.min(20,order.length));
+  await context.close();
+ }
  for(const javaScriptEnabled of [false,true]){
   const context=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled});const page=await context.newPage();
   await page.route('**/*',r=>new URL(r.request().url()).hostname!=='127.0.0.1'||(javaScriptEnabled&&r.request().resourceType()==='script')?r.abort():r.continue());
