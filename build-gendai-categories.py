@@ -7,6 +7,7 @@ import re, json
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://djnaoyaman.github.io/youkai/'
 RELEASE = '2026-12-29'
+PAINTINGS = json.loads((ROOT/'gendai-art.json').read_text())
 # The historical publication order remains the default. These are optional reading sequences.
 ROUTES = {
  'shokuba': ('職場の一日', 'zenin-cc-bou midoku-uba iioki-jii kage-watashi kazami-bou mitabi-teburinyudo matome-ma sewayaki-baba iatsu-gui hito-goma zunen nagari-gitsune kenson-danuki koutou-boomerang-hagebou'.split()),
@@ -61,6 +62,11 @@ def artwork(slug,hero=False):
   src='assets/workplace/'+slug+('.jpg' if hero else '-sm.webp')
  elif slug in ROUTES['sauna'][1]:
   src='parallax-'+slug+'.jpg' if hero else 'assets/workplace/'+slug+'-sm.webp'
+ elif slug in PAINTINGS:
+  src='assets/gendai/'+slug+('.webp' if hero else '-sm.webp')
+  art=PAINTINGS[slug]
+  w,h=(art['width'],art['height']) if hero else (480,270)
+  return f'<img src="{src}" alt="" width="{w}" height="{h}" loading="{"eager" if hero else "lazy"}" decoding="async">'
  else: return ''
  w,h=(1280,720) if hero else (560,315)
  return f'<img src="{src}" alt="" width="{w}" height="{h}" loading="{"eager" if hero else "lazy"}" decoding="async">'
@@ -91,8 +97,33 @@ def pairs(records):
   html+=f'<div><b>{title}</b><p>{desc}</p>{links}</div>'
  return html+'</details>'
 
+def illustrated_record(s,kind,name):
+ # Keep the independently designed social cards, text, and original publication dates.
+ art=PAINTINGS[kind]
+ src='assets/gendai/'+kind+'.webp'
+ assert (ROOT/src).is_file() and (ROOT/('assets/gendai/'+kind+'-sm.webp')).is_file(), kind
+ assert name in art['alt'] and art['width']>0 and art['height']>0,kind
+ if '../gendai-categories.css' not in s:
+  s=s.replace('</head>','<link rel="stylesheet" href="../gendai-categories.css">\n</head>')
+ s=re.sub(r'<!-- GENDAI ART -->.*?<!-- /GENDAI ART -->\s*','',s,flags=re.S)
+ if kind=='fuukiri-nyudo':
+  # Retain the original scroll as an asset and on the original sharing card.
+  s=re.sub(r'<section class="parallax-section reveal" aria-label="封切り入道の想像画">.*?</section>\n  ','',s,flags=re.S)
+ marker='<div class="record-body">'
+ assert s.count(marker)==1, kind
+ alt=escape(art['alt'],quote=True)
+ picture=(f'<!-- GENDAI ART --><figure class="gy-print gy-silk"><img src="../{src}" width="{art["width"]}" height="{art["height"]}" alt="{alt}" decoding="async" fetchpriority="high"></figure><!-- /GENDAI ART -->\n  ')
+ s=s.replace(marker,picture+marker,1)
+ def add_image(match):
+  obj=json.loads(match[1])
+  if obj.get('@type')!='CreativeWork':return match[0]
+  obj.update(dateModified=RELEASE,image=BASE+src)
+  return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False)+'</script>'
+ return re.sub(r'<script type="application/ld\+json">(.*?)</script>',add_image,s,flags=re.S)
+
 def articles(s,slug,key,a,records):
  name=a['data-name']; kind=Path(a['href']).stem
+ if kind in PAINTINGS: s=illustrated_record(s,kind,name)
  if slug not in ROUTES and not any(kind in row[:2] for row in PAIRS): return s
  s=re.sub(r'<!-- READ TOGETHER -->.*?<!-- /READ TOGETHER -->\s*','',s,flags=re.S)
  s=re.sub(r'<!-- READING ORDER -->.*?<!-- /READING ORDER -->\s*','',s,flags=re.S)
@@ -153,7 +184,7 @@ def articles(s,slug,key,a,records):
 def build():
  share_cards=json.loads((ROOT/'ogp-editorial.json').read_text())
  index=ROOT/'gendai-yokai.html'
- source=index.read_text()
+ source=index.read_text().replace('<div class="gendai-card-grid" id="gendaiCardGrid">','<div class="gendai-card-grid gendai-art-grid" id="gendaiCardGrid">')
  source=re.sub(r'<!-- GY OPEN -->.*?<!-- /GY OPEN -->\s*','',source,flags=re.S)
  source=re.sub(r'<a class="gendai-card\b.*?</a>',enrich,source,flags=re.S)
  source=re.sub(r'("dateModified": ")[^"]+',lambda m:m[1]+RELEASE,source)
@@ -173,6 +204,7 @@ def build():
   source=source.replace('<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="gendai-categories.css">')
  # Keep all existing cards, dates and order intact.
  records={Path(a['href']).stem:(card,a) for card,a in cards}
+ assert set(PAINTINGS) == set(records)-set(ROUTES['shokuba'][1])-set(ROUTES['sauna'][1]), 'Missing or unlisted illustration'
  opening='<!-- GY OPEN -->'+gates(records)+pairs(records)+'<!-- /GY OPEN -->\n'
  index.write_text(source.replace('<!-- GENDAI CATEGORY NAV START -->',opening+'<!-- GENDAI CATEGORY NAV START -->',1))
  prefix=source[:source.index('<div class="stance-box">')]
@@ -188,6 +220,8 @@ def build():
   subset=[s for s,a in cards if (a['data-dai']=='1' if key=='__DAI__' else a['data-era']==key)]
 
   desc=f'近現代妖怪の「{label}」{len(subset)}体を、追加が新しい順に紹介するカテゴリ別索引。一見坊による完全な創作です。妖怪と人間は別の存在として描いています。'
+  if slug not in ROUTES:
+   desc=desc.replace('追加が新しい順に紹介するカテゴリ別索引。','挿絵とともに新着順で紹介します。')
   if slug in ROUTES:
    desc=desc.replace('追加が新しい順に紹介するカテゴリ別索引。','挿絵とともに紹介します。新着順と「'+ROUTES[slug][0]+'」の二通りで読めます。')
   head=re.sub(r'<!-- GENDAI CATEGORY NAV START -->.*?<!-- GENDAI CATEGORY NAV END -->',nav(key),prefix,flags=re.S)
@@ -230,7 +264,7 @@ def build():
    head=head.replace('<!-- GENDAI CATEGORY NAV START -->',gates(records,slug)+'<!-- GENDAI CATEGORY NAV START -->')
    controls=f'<div class="gy-switch" hidden><button type="button" data-mode="new" aria-pressed="true">新着順</button><button type="button" data-mode="scene" aria-pressed="false">{name}</button></div>'
    body=body.replace('<p>追加が新しい順に掲載しています。</p>',controls)
-   body=body.replace('class="gendai-card-grid"','class="gendai-card-grid gendai-art-grid"')
+  body=body.replace('class="gendai-card-grid"','class="gendai-card-grid gendai-art-grid"')
   (ROOT/path).write_text(head+body+tail)
  for _,a in cards:
   p=ROOT/a['href'];s=p.read_text();key=a['data-era'];slug=next(sl for k,sl,_ in CATEGORIES if k==key)
@@ -250,11 +284,11 @@ def build():
  anchor='  <url><loc>'+BASE+'shin-tono.html'
  if anchor not in s: anchor='</urlset>'
  s=s.replace(anchor,''.join(rows.values())+anchor,1)
- updated=['gendai-yokai.html']+[a['href'] for k,(_,a) in records.items() if any(k in route for _,route in ROUTES.values()) or any(k in row[:2] for row in PAIRS)]
+ updated=['gendai-yokai.html']+[a['href'] for _,a in cards]
  for path in updated:
   s=re.sub(r'(<loc>'+re.escape(BASE+path)+r'</loc><lastmod>)[^<]+',lambda m:m[1]+RELEASE,s)
  sitemap.write_bytes(s.encode())
  llms=ROOT/'llms.txt';s=llms.read_text();s=re.sub(r'\n<!-- GENDAI CATEGORIES -->.*?<!-- /GENDAI CATEGORIES -->\n','\n',s,flags=re.S)
- s=s.rstrip()+'\n\n<!-- GENDAI CATEGORIES -->\n## 近現代妖怪のカテゴリ別索引\n既存の16カテゴリと大妖怪の一覧。各索引は完全な創作であり、実在の伝承ではありません。職場14体と温浴施設・サウナ10体は全編に挿絵があり、新着順のほかに場面順でも読めます。\n'+''.join('- '+label+f'（{counts[key]}体） '+BASE+filename(slug)+'\n' for key,slug,label in CATEGORIES)+'<!-- /GENDAI CATEGORIES -->\n';llms.write_text(s)
+ s=s.rstrip()+'\n\n<!-- GENDAI CATEGORIES -->\n## 近現代妖怪のカテゴリ別索引\n既存の16カテゴリと大妖怪の一覧。各索引は完全な創作であり、実在の伝承ではありません。全'+str(len(cards))+'体をそれぞれの挿絵とともに掲載しています。職場14体と温浴施設・サウナ10体は、新着順のほかに場面順でも読めます。\n'+''.join('- '+label+f'（{counts[key]}体） '+BASE+filename(slug)+'\n' for key,slug,label in CATEGORIES)+'<!-- /GENDAI CATEGORIES -->\n';llms.write_text(s)
  print(f'Built {len(CATEGORIES)} category indexes from {len(cards)} yokai.')
 if __name__=='__main__': build()

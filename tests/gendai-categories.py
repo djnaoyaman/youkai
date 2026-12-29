@@ -32,3 +32,22 @@ before={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 subprocess.run(['python3',str(ROOT/'build-gendai-categories.py')],check=True)
 assert all(hashlib.sha256(p.read_bytes()).hexdigest()==digest for p,digest in before.items()),'Rebuild is not reproducible'
 print(f'PASS: {len(categories)} indexes, {len(cards)} unchanged cards, membership/order, metadata, local links, return links and reproducible build')
+
+# Every illustrated entry has its own painting and thumbnail, including after a rebuild.
+paintings=build['PAINTINGS']
+assert len(paintings)+sum(len(order) for _,order in build['ROUTES'].values())==len(cards)
+assert index.count('class="gendai-card-art"')==len(cards)
+digests=set()
+for slug,art in paintings.items():
+ page=(ROOT/'gendai'/(slug+'.html')).read_text()
+ src='assets/gendai/'+slug+'.webp'
+ thumb='assets/gendai/'+slug+'-sm.webp'
+ assert index.count('src="'+thumb+'"')==1 and (ROOT/thumb).is_file(),slug
+ assert page.count('<!-- GENDAI ART -->')==1 and 'class="parallax-img"' not in page,slug
+ img=attrs(re.search(r'<img src="\.\./assets/gendai/[^>]+>',page)[0])
+ assert img['src']=='../'+src and img['alt']==art['alt'],slug
+ assert (int(img['width']),int(img['height']))==(art['width'],art['height']),slug
+ assert '"image": "'+base+src+'"' in page,slug
+ digests.add(hashlib.sha256((ROOT/src).read_bytes()).digest())
+assert len(digests)==len(paintings)
+print('PASS: individual paintings, thumbnails, alt text, and structured data',len(paintings))

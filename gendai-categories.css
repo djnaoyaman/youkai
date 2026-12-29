@@ -62,3 +62,6 @@
 @media(max-width:690px){.gy-gates{grid-template-columns:1fr;gap:14px}.gy-gate,.gy-single .gy-gate{display:block}.gy-gate span span{font-size:15px}.gy-gate small{margin-top:12px}.gy-gates:not(.gy-single) .gy-gate{display:grid;grid-template-columns:37% 1fr;gap:14px;align-items:start}.gy-gates:not(.gy-single) .gy-gate small{margin-top:0;letter-spacing:0;font-size:11px}.gy-gates:not(.gy-single) .gy-gate span span{font-size:13px;line-height:1.7}.gy-gate b{font-size:21px}.gy-single .gy-gate{padding-bottom:14px}.gy-feature .gendai-category-nav{margin:14px 0}.gy-feature .stance-box{margin:12px 0}.gy-print{margin-inline:calc(-1 * clamp(24px,6vw,64px))}.gy-step{font-size:11px;letter-spacing:.02em}.gy-steps a{font-size:14px}.gy-feature .pref-head h1{font-size:clamp(16px,6.05vw,34px)}}
 .gy-other{margin:18px auto;max-width:850px}
 .gy-other summary{cursor:pointer;color:#854116;font-size:14px;line-height:1.8;padding:10px 0}
+
+/* Match the article column on large screens and keep the full silk painting on phones. */
+@media(min-width:691px){.gy-print.gy-silk{max-width:760px;margin-inline:auto}}

@@ -75,7 +75,7 @@
 
 <!-- GENDAI CATEGORIES -->
 ## 近現代妖怪のカテゴリ別索引
-既存の16カテゴリと大妖怪の一覧。各索引は完全な創作であり、実在の伝承ではありません。職場14体と温浴施設・サウナ10体は全編に挿絵があり、新着順のほかに場面順でも読めます。
+既存の16カテゴリと大妖怪の一覧。各索引は完全な創作であり、実在の伝承ではありません。全112体をそれぞれの挿絵とともに掲載しています。職場14体と温浴施設・サウナ10体は、新着順のほかに場面順でも読めます。
 - 大妖怪のみ（9体） https://djnaoyaman.github.io/youkai/gendai-category-daiyokai.html
 - 産業革命（3体） https://djnaoyaman.github.io/youkai/gendai-category-sangyo.html
 - モータリゼーション（3体） https://djnaoyaman.github.io/youkai/gendai-category-motorization.html
