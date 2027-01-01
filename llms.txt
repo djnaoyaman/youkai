@@ -20,6 +20,7 @@
 - 鵺・異なる資料に伝わる姿: https://djnaoyaman.github.io/youkai/yokai/nue.html#source-versions — 国立公文書館所蔵『頼政記』と刊年不明版本、1592年刊の天草版（国立国語研究所翻字142・143頁）を区別する。新規地域登録ではない
 - 橋姫・嫉妬したのは別の妻: https://djnaoyaman.github.io/youkai/yokai/hashihime.html#source-itayagai — 国立国会図書館所蔵『伊多矢貝』（江戸時代写、ん-187）の電子展示と書誌解題から、古今集・剣巻に結びつく話と区別する。新規地域登録ではない
 - 橋姫・伝承の現況: https://djnaoyaman.github.io/youkai/yokai/hashihime.html#source-location — 旧鎮座地の宇治橋西詰と現在の宇治蓮華46、宇治橋三の間の伝承を区別。古今集恋四689と源氏物語の薫の別歌も区別。
+- 座敷童子・紫波船久保の聞き取り: https://djnaoyaman.github.io/youkai/yokai/zashikiwarashi.html#source-kudo — 川崎市立日本民家園の工藤家民俗調査（2008年、2009年刊）に残る足音・蓄音機の回想と、遠野物語第十七・十八話を区別して読む。新規地域登録ではない
 - カカベ： https://djnaoyaman.github.io/youkai/yokai/kakabe.html#dialect-record — 1944年の方言資料に旧紫波郡の蝶の呼び名。旧紫波郡の霊魂の伝承は出典不明。
 - 紫波の八郎太郎： https://djnaoyaman.github.io/youkai/pref/iwate.html#shiwa-hachirotaro — 城山と佐比内・鴨目田に伝わる話を、出典ごとに区別。
 - 妖怪の分類: https://djnaoyaman.github.io/youkai/category.html — 都道府県以外の軸（自然由来・神の零落・人間由来・動物変化・憑き物筋・境界・都市型・来訪神・正体不明）
